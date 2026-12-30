@@ -6,7 +6,7 @@ The repository owner controls updates to `main` and initiates releases. Contribu
 
 The [branch access ruleset](rulesets/main-owner.json) restricts updates to repository administrators. The owner-only policy relies on the owner being the sole administrator. The separate [required checks ruleset](rulesets/main-checks.json) applies to every update, including updates by the owner.
 
-The [platform tests](workflows/test.yml) cover Windows x64, Windows ARM64, Linux x64 and macOS ARM64. A failed check blocks merging. The [owner review workflow](workflows/review.yml) checks the latest approval against the current pull request commit. A new commit requires fresh approval. A dismissed approval or a request for changes also blocks merging.
+The four [platform checks](../CONTRIBUTING.md#platform-tests) and the [owner review workflow](workflows/review.yml) must pass before merging. The review workflow checks the latest approval against the current pull request commit. A new commit requires fresh approval. A dismissed approval or a request for changes also blocks merging.
 
 The repository variable `OWNER` identifies the GitHub account authorized to approve changes and start release runs. Direct updates follow a separate path. The owner runs both the platform tests and the approval check on the proposed branch before updating `main`.
 
@@ -17,7 +17,7 @@ Pushes and merges to `main` run the platform checks. The owner decides when the 
 The owner starts [Build release](workflows/build.yml) on `main` and answers **Do the changes on main need a new distributable?**
 
 - **No** is the default. The run ends after verifying the owner. The version field can stay empty.
-- **Yes** requires a new version in the form `vMAJOR.MINOR.PATCH`. The workflow tests the selected commit on all four platforms. It builds the Windows x64 executable `codex-router.exe`, generates `SHA256SUMS` and signs GitHub build attestations for both files.
+- **Yes** requires a new version in the form `vMAJOR.MINOR.PATCH`. The workflow runs the four platform checks on the selected commit. It builds the Windows x64 executable `codex-router.exe`, generates `SHA256SUMS` and signs GitHub build attestations for both files.
 
 The build uploads the files to a draft release and verifies their digests before creating the tag at the tested commit. An existing tag or release blocks reuse of the version.
 

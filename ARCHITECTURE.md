@@ -19,6 +19,7 @@ Codex Router is a local Go executable that applies manual or optional automatic 
 │   ├── MAINTAINERS.md
 │   └── workflows/
 │       ├── build.yml
+│       ├── macos.yml
 │       ├── release.yml
 │       ├── review.yml
 │       └── test.yml

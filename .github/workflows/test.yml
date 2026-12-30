@@ -26,8 +26,6 @@ jobs:
             target: windows/arm64
           - runner: ubuntu-24.04
             target: linux/amd64
-          - runner: macos-15
-            target: darwin/arm64
     env:
       CGO_ENABLED: '0'
     steps:
@@ -48,3 +46,22 @@ jobs:
         run: go test -count=1 ./...
       - name: Static analysis
         run: go vet ./...
+
+  macos-build:
+    name: darwin/arm64 build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CGO_ENABLED: '0'
+      GOOS: darwin
+      GOARCH: arm64
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Cross-compile the macOS ARM64 executable
+        run: go build -trimpath -o dist/codex-router-darwin-arm64 ./cmd/codex-router
