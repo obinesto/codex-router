@@ -1,0 +1,47 @@
+name: Owner review
+
+on:
+  pull_request_review:
+    types: [submitted, dismissed]
+  workflow_dispatch:
+
+permissions:
+  pull-requests: read
+
+jobs:
+  approval:
+    name: Owner approval
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check owner approval for the current commit
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          OWNER: ${{ vars.OWNER }}
+          REQUESTER: ${{ github.triggering_actor }}
+        with:
+          script: |
+            const owner = process.env.OWNER?.trim().toLowerCase()
+            if (!owner) throw new Error('Set the OWNER repository variable.')
+
+            // Direct updates require an explicit owner run on the branch being checked.
+            if (context.eventName === 'workflow_dispatch') {
+              if (!context.ref.startsWith('refs/heads/') ||
+                  context.actor.toLowerCase() !== owner || process.env.REQUESTER.toLowerCase() !== owner) {
+                throw new Error('Only the owner can approve a direct branch update.')
+              }
+              return
+            }
+
+            const pr = context.payload.pull_request
+            if (pr.base.ref !== 'main') return
+            const params = { ...context.repo, pull_number: pr.number }
+            const reviews = await github.paginate(github.rest.pulls.listReviews, { ...params, per_page: 100 })
+            const decision = reviews.findLast(review =>
+              review.user?.login.toLowerCase() === owner &&
+              ['APPROVED', 'CHANGES_REQUESTED', 'DISMISSED'].includes(review.state))
+            const { data: current } = await github.rest.pulls.get(params)
+            if (current.base.ref !== 'main' || current.head.sha !== pr.head.sha ||
+                decision?.state !== 'APPROVED' || decision.commit_id !== current.head.sha) {
+              throw new Error('The owner must approve the current pull request commit.')
+            }

@@ -1,0 +1,30 @@
+{
+  "name": "Main - platform checks",
+  "target": "branch",
+  "source_type": "Repository",
+  "enforcement": "active",
+  "conditions": {
+    "ref_name": {
+      "include": ["refs/heads/main"],
+      "exclude": []
+    }
+  },
+  "bypass_actors": [],
+  "rules": [
+    { "type": "deletion" },
+    { "type": "non_fast_forward" },
+    {
+      "type": "required_status_checks",
+      "parameters": {
+        "strict_required_status_checks_policy": true,
+        "required_status_checks": [
+          { "context": "windows/amd64", "integration_id": 15368 },
+          { "context": "windows/arm64", "integration_id": 15368 },
+          { "context": "linux/amd64", "integration_id": 15368 },
+          { "context": "darwin/arm64", "integration_id": 15368 },
+          { "context": "Owner approval", "integration_id": 15368 }
+        ]
+      }
+    }
+  ]
+}

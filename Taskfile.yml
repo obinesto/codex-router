@@ -1,0 +1,43 @@
+version: '3'
+
+tasks:
+  build:
+    desc: Build all local platform targets
+    cmds:
+      - task: build:windows
+      - task: build:linux
+      - task: build:darwin
+
+  build:windows:
+    desc: Build the Windows x64 executable
+    env:
+      CGO_ENABLED: '0'
+      GOOS: windows
+      GOARCH: amd64
+    cmds:
+      - go build -trimpath -o dist/codex-router.exe ./cmd/codex-router
+
+  build:linux:
+    desc: Cross-compile the Linux x64 executable
+    env:
+      CGO_ENABLED: '0'
+      GOOS: linux
+      GOARCH: amd64
+    cmds:
+      - go build -trimpath -o dist/codex-router-linux-amd64 ./cmd/codex-router
+
+  build:darwin:
+    desc: Cross-compile the macOS ARM64 executable
+    env:
+      CGO_ENABLED: '0'
+      GOOS: darwin
+      GOARCH: arm64
+    cmds:
+      - go build -trimpath -o dist/codex-router-darwin-arm64 ./cmd/codex-router
+
+  check:
+    desc: Run Go tests and vet
+    cmds:
+      - go test ./...
+      - go vet ./...
+

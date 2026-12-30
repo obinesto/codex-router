@@ -1,0 +1,5 @@
+dist/
+.verify-schema/
+codex-router.json
+.agents/
+.codegraph/
