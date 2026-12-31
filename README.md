@@ -53,3 +53,4 @@ Uninstallation restores the user PATH and VS Code setting managed by setup. It r
 - [Architecture](ARCHITECTURE.md)
 - [Routing research and factory defaults](ROUTING-RESEARCH.md)
 - [Contributing](CONTRIBUTING.md)
+- [MIT License](LICENSE)

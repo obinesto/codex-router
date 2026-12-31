@@ -344,10 +344,24 @@ func TestUninstallRunningExecutable(t *testing.T) {
 	if _, err := os.Lstat(executable); !os.IsNotExist(err) {
 		t.Fatal("the router command was still available after uninstall")
 	}
-	for deadline := time.Now().Add(10 * time.Second); time.Now().Before(deadline); time.Sleep(50 * time.Millisecond) {
-		if _, err := os.Stat(dir); os.IsNotExist(err) && !regularFile(stateFile) {
+	// Allow for PowerShell startup, its 30-second process wait and the
+	// bounded retries for the setup lock and staged executable.
+	deadline := time.Now().Add(45 * time.Second)
+	for {
+		var remaining []string
+		for _, path := range []string{filepath.Join(dir, removalName), dir, stateFile} {
+			if _, err := os.Lstat(path); err == nil {
+				remaining = append(remaining, filepath.Base(path))
+			} else if !os.IsNotExist(err) {
+				t.Fatalf("inspect %s after uninstall: %v", filepath.Base(path), err)
+			}
+		}
+		if len(remaining) == 0 {
 			return
 		}
+		if time.Now().After(deadline) {
+			t.Fatalf("uninstall cleanup timed out after 45s, still present: %s", strings.Join(remaining, ", "))
+		}
+		time.Sleep(100 * time.Millisecond)
 	}
-	t.Fatal("cleanup did not remove the executable, directory and installation record")
 }
