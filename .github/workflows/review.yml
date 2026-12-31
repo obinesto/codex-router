@@ -1,6 +1,9 @@
 name: Owner review
 
 on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, edited]
   pull_request_review:
     types: [submitted, dismissed]
   workflow_dispatch:
@@ -14,7 +17,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Check owner approval for the current commit
+      - name: Check PR authorship or owner approval
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           OWNER: ${{ vars.OWNER }}
@@ -34,14 +37,22 @@ jobs:
             }
 
             const pr = context.payload.pull_request
-            if (pr.base.ref !== 'main') return
             const params = { ...context.repo, pull_number: pr.number }
+            const { data: current } = await github.rest.pulls.get(params)
+            if (current.base.ref !== 'main' || current.head.sha !== pr.head.sha) {
+              throw new Error('Run the check on the current pull request revision targeting main.')
+            }
+            if (current.base.repo.owner.login.toLowerCase() === owner &&
+                current.user.login.toLowerCase() === owner &&
+                current.head.repo?.id === current.base.repo.id) {
+              core.info('The owner opened this PR from a branch in this repository. No review is required.')
+              return
+            }
+
             const reviews = await github.paginate(github.rest.pulls.listReviews, { ...params, per_page: 100 })
             const decision = reviews.findLast(review =>
               review.user?.login.toLowerCase() === owner &&
               ['APPROVED', 'CHANGES_REQUESTED', 'DISMISSED'].includes(review.state))
-            const { data: current } = await github.rest.pulls.get(params)
-            if (current.base.ref !== 'main' || current.head.sha !== pr.head.sha ||
-                decision?.state !== 'APPROVED' || decision.commit_id !== current.head.sha) {
+            if (decision?.state !== 'APPROVED' || decision.commit_id !== current.head.sha) {
               throw new Error('The owner must approve the current pull request commit.')
             }

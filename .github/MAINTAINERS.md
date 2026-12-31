@@ -6,7 +6,7 @@ The repository owner controls updates to `main` and initiates releases. Contribu
 
 The [branch access ruleset](rulesets/main-owner.json) restricts updates to repository administrators. The owner-only policy relies on the owner being the sole administrator. The separate [required checks ruleset](rulesets/main-checks.json) applies to every update, including updates by the owner.
 
-The four [platform checks](../CONTRIBUTING.md#platform-tests) and the [owner review workflow](workflows/review.yml) must pass before merging. The review workflow checks the latest approval against the current pull request commit. A new commit requires fresh approval. A dismissed approval or a request for changes also blocks merging.
+The four [platform checks](../CONTRIBUTING.md#platform-tests) and the [owner review workflow](workflows/review.yml) must pass before merging. The workflow satisfies **Owner approval** automatically when the owner opens a pull request from a branch in this repository. Other pull requests require the owner's approval of the current commit. A new commit, a dismissed approval or a request for changes requires fresh approval.
 
 The repository variable `OWNER` identifies the GitHub account authorized to approve changes and start release runs. Direct updates follow a separate path. The owner runs both the platform tests and the approval check on the proposed branch before updating `main`.
 
