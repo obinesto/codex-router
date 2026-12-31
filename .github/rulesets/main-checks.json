@@ -21,7 +21,7 @@
           { "context": "windows/amd64", "integration_id": 15368 },
           { "context": "windows/arm64", "integration_id": 15368 },
           { "context": "linux/amd64", "integration_id": 15368 },
-          { "context": "darwin/arm64", "integration_id": 15368 },
+          { "context": "darwin/arm64 build", "integration_id": 15368 },
           { "context": "Owner approval", "integration_id": 15368 }
         ]
       }

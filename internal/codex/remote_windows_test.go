@@ -29,24 +29,36 @@ func TestPrivateSocketDirectories(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		for _, path := range []string{dir, socket} {
-			sd, err := windows.GetNamedSecurityInfo(path, windows.SE_FILE_OBJECT,
+		for _, endpoint := range []struct{ kind, path string }{
+			{"directory", dir},
+			{"socket", socket},
+		} {
+			sd, err := windows.GetNamedSecurityInfo(endpoint.path, windows.SE_FILE_OBJECT,
 				windows.OWNER_SECURITY_INFORMATION|windows.DACL_SECURITY_INFORMATION)
 			if err != nil {
-				t.Fatal(err)
+				t.Fatalf("read %s security descriptor: %v", endpoint.kind, err)
 			}
 			owner, _, err := sd.Owner()
-			if err != nil || !owner.Equals(user.User.Sid) {
-				t.Fatalf("unexpected endpoint owner: %v", err)
+			if err != nil {
+				t.Fatalf("read %s owner: %v", endpoint.kind, err)
+			}
+			if !owner.Equals(user.User.Sid) {
+				t.Fatalf("unexpected %s owner: got %s, want %s", endpoint.kind, owner, user.User.Sid)
 			}
 			acl, _, err := sd.DACL()
-			if err != nil || acl == nil || acl.AceCount != 1 {
-				t.Fatalf("unexpected endpoint DACL: %v", err)
+			if err != nil {
+				t.Fatalf("read %s DACL: %v", endpoint.kind, err)
+			}
+			if acl == nil || acl.AceCount != 1 {
+				t.Fatalf("expected exactly one access rule for %s", endpoint.kind)
 			}
 			var ace *windows.ACCESS_ALLOWED_ACE
-			if err := windows.GetAce(acl, 0, &ace); err != nil || ace.Header.AceType != windows.ACCESS_ALLOWED_ACE_TYPE ||
+			if err := windows.GetAce(acl, 0, &ace); err != nil {
+				t.Fatalf("read %s access rule: %v", endpoint.kind, err)
+			}
+			if ace.Header.AceType != windows.ACCESS_ALLOWED_ACE_TYPE ||
 				!(*windows.SID)(unsafe.Pointer(&ace.SidStart)).Equals(user.User.Sid) {
-				t.Fatalf("unexpected endpoint access rule: %v", err)
+				t.Fatalf("expected a user-only allow rule for %s", endpoint.kind)
 			}
 		}
 	}

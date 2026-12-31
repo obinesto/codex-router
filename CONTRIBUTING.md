@@ -27,13 +27,16 @@ To work without Task, run `go test ./...` and `go vet ./...` from the repository
 
 ## Platform tests
 
-The [GitHub Actions workflow](.github/workflows/test.yml) runs on pushes to `main` and pull requests targeting `main`. With the workflow on the default branch, select **Actions → Platform tests → Run workflow** to start a run manually. Each job checks the Go host and target, runs the suite and runs vet. The four jobs cover Windows x64, Windows ARM64, Linux x64 and macOS ARM64.
+The [platform workflow](.github/workflows/test.yml) runs on pushes to `main` and pull requests targeting `main`. Select **Actions → Platform tests → Run workflow** to check a branch manually.
+
+- Windows x64, Windows ARM64 and Linux x64 run the Go suite and vet on native runners.
+- `darwin/arm64 build` cross-compiles the macOS executable on Linux. For runtime checks, start [Native macOS tests](.github/workflows/macos.yml) manually from Actions.
 
 Run `go test -count=1 -v ./cmd/codex-router` locally to exercise a temporary build. The [executable test](cmd/codex-router/main_test.go) checks help, JSON status, invalid arguments and a routed turn against a synthetic App Server. It verifies the selected pair, forwarded text, thread ID and child exit code.
 
 The [Windows command test](cmd/codex-router/main_windows_test.go) launches the compiled executable with `--config` in a pseudoconsole. It resizes the menu from 24×5 to 80×24, opens Help and exits using the keyboard. The [layout tests](internal/tui/menu_test.go) cover six additional screen sizes. These checks use disposable settings and require no Codex account or provider keys.
 
-The matrix tests executable behavior on each platform. Live Codex CLI and VS Code acceptance require separate checks. Public releases include the Windows x64 executable. Linux and macOS builds are available for local development.
+Live Codex CLI and VS Code acceptance require separate checks. Public releases include the Windows x64 executable. Linux and macOS builds are available for local development.
 
 ## Change routing defaults
 
